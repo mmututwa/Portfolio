@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('../partials/head') %>
+    <link rel="stylesheet" href="/css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-form">
+            <div class="login-header">
+                <img src="/Images/Cybersecurity/castle.png" alt="Logo">
+                <h1>BluPrintInc Admin</h1>
+                <p>Login to access dashboard</p>
+            </div>
+
+            <% if (messages.error) { %>
+                <div class="alert alert-error">
+                    <%= messages.error %>
+                </div>
+            <% } %>
+
+            <% if (messages.success) { %>
+                <div class="alert alert-success">
+                    <%= messages.success %>
+                </div>
+            <% } %>
+
+            <form action="/admin/login" method="POST">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" 
+                           id="email" 
+                           name="email" 
+                           class="form-control" 
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" 
+                           id="password" 
+                           name="password" 
+                           class="form-control" 
+                           required>
+                </div>
+
+                <button type="submit" class="btn-login">Login</button>
+            </form>
+        </div>
+    </div>
+
+<!-- views/admin/login.ejs -->
+<!-- Add this before closing body tag -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        console.log('Form found:', !!form);  // Debug log
+        
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                console.log('Form submitted');
+                const formData = new FormData(form);
+                console.log('Email:', formData.get('email'));
+                console.log('Password length:', formData.get('password').length);
+            });
+        }
+    });
+    </script>
+
+</body>
+</html>

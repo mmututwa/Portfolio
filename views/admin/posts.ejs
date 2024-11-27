@@ -1,0 +1,468 @@
+<!-- views/admin/posts.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('../partials/head') %>
+    <style>
+        .admin-posts {
+            padding: 2rem;
+            color: var(--text-color);
+        }
+
+        .posts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .new-post-btn {
+            background: var(--main-color);
+            color: var(--bg-color);
+            padding: 1rem 2rem;
+            border-radius: 0.6rem;
+            font-size: 1.6rem;
+            transition: all 0.3s ease;
+        }
+
+        .new-post-btn:hover {
+            background: var(--text-color);
+            transform: translateY(-2px);
+        }
+
+        .posts-filters {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--second-bg-color);
+            border-radius: 0.6rem;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .filter-group select, 
+        .filter-group input {
+            padding: 0.5rem 1rem;
+            border-radius: 0.4rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--main-color);
+        }
+
+        .posts-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            background: var(--second-bg-color);
+            border-radius: 0.8rem;
+            overflow: hidden;
+        }
+
+        .posts-table th,
+        .posts-table td {
+            padding: 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .posts-table th {
+            background: rgba(0, 171, 240, 0.1);
+            font-weight: 600;
+        }
+
+        .posts-table tr:hover {
+            background: rgba(0, 171, 240, 0.05);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 1.2rem;
+            text-transform: capitalize;
+        }
+
+        .status-published {
+            background: rgba(32, 194, 14, 0.2);
+            color: #20c20e;
+        }
+
+        .status-draft {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.4rem;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: var(--main-color);
+            color: var(--bg-color);
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .page-link {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.4rem;
+            background: var(--second-bg-color);
+            color: var(--text-color);
+            transition: all 0.3s ease;
+        }
+
+        .page-link:hover,
+        .page-link.active {
+            background: var(--main-color);
+            color: var(--bg-color);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--second-bg-color);
+            padding: 2rem;
+            border-radius: 0.8rem;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .close-modal {
+            font-size: 2.4rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--main-color);
+            border-radius: 0.4rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--text-color);
+        }
+
+        #editor {
+            min-height: 300px;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 0.4rem;
+            padding: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .posts-filters {
+                flex-direction: column;
+            }
+
+            .posts-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="admin-posts">
+        <div class="container">
+            <!-- Header -->
+            <div class="posts-header">
+                <h1 class="section-title">Manage Posts</h1>
+                <button class="new-post-btn" onclick="openModal('new')">
+                    <i class="bx bx-plus"></i> New Post
+                </button>
+            </div>
+
+            <!-- Flash Messages -->
+            <% if(messages.success) { %>
+                <div class="alert alert-success">
+                    <%= messages.success %>
+                </div>
+            <% } %>
+
+            <% if(messages.error) { %>
+                <div class="alert alert-danger">
+                    <%= messages.error %>
+                </div>
+            <% } %>
+
+            <!-- Filters -->
+            <div class="posts-filters">
+                <div class="filter-group">
+                    <label for="status-filter">Status:</label>
+                    <select id="status-filter" onchange="filterPosts()">
+                        <option value="all">All</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="search-posts">Search:</label>
+                    <input type="text" id="search-posts" placeholder="Search posts..." onkeyup="filterPosts()">
+                </div>
+            </div>
+
+            <!-- Posts Table -->
+            <div class="table-responsive">
+                <table class="posts-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Last Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(posts && posts.length > 0) { %>
+                            <% posts.forEach(post => { %>
+                                <tr>
+                                    <td><%= post.title %></td>
+                                    <td>
+                                        <span class="status-badge status-<%= post.status %>">
+                                            <%= post.status %>
+                                        </span>
+                                    </td>
+                                    <td><%= new Date(post.createdAt).toLocaleDateString() %></td>
+                                    <td><%= new Date(post.updatedAt).toLocaleDateString() %></td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-edit" onclick="openModal('edit', '<%= post._id %>')">
+                                            <i class="bx bx-edit"></i> Edit
+                                        </button>
+                                        <button class="btn btn-delete" onclick="confirmDelete('<%= post._id %>')">
+                                            <i class="bx bx-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="5" class="text-center">No posts found</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+                <% if (currentPage > 1) { %>
+                    <a href="?page=<%= currentPage - 1 %>" class="page-link">Previous</a>
+                <% } %>
+                
+                <% for(let i = 1; i <= totalPages; i++) { %>
+                    <a href="?page=<%= i %>" class="page-link <%= currentPage === i ? 'active' : '' %>">
+                        <%= i %>
+                    </a>
+                <% } %>
+                
+                <% if (currentPage < totalPages) { %>
+                    <a href="?page=<%= currentPage + 1 %>" class="page-link">Next</a>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <!-- Post Editor Modal -->
+    <div id="postModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">New Post</h2>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+            <form id="postForm" method="POST">
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" class="form-control" required>
+                        <option value="">Select Category</option>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category._id %>"><%= category.name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">Content</label>
+                    <div id="editor"></div>
+                    <input type="hidden" name="content" id="content">
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-edit">Save Post</button>
+            </form>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <!-- TinyMCE Editor -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/5.10.3/tinymce.min.js"></script>
+    
+    <script>
+        // Initialize TinyMCE
+        tinymce.init({
+            selector: '#editor',
+            height: 400,
+            menubar: false,
+            plugins: [
+                'advlist autolink lists link image charmap print preview anchor',
+                'searchreplace visualblocks code fullscreen',
+                'insertdatetime media table paste code help wordcount'
+            ],
+            toolbar: 'undo redo | formatselect | bold italic backcolor | \
+                     alignleft aligncenter alignright alignjustify | \
+                     bullist numlist outdent indent | removeformat | help',
+            skin: 'oxide-dark',
+            content_css: 'dark',
+            setup: function(editor) {
+                editor.on('change', function() {
+                    document.getElementById('content').value = editor.getContent();
+                });
+            }
+        });
+
+        // Modal Functions
+        function openModal(type, postId = null) {
+            const modal = document.getElementById('postModal');
+            const form = document.getElementById('postForm');
+            const modalTitle = document.getElementById('modalTitle');
+
+            if (type === 'edit' && postId) {
+                modalTitle.textContent = 'Edit Post';
+                // Fetch post data and populate form
+                fetchPost(postId);
+                form.action = `/admin/posts/${postId}?_method=PUT`;
+            } else {
+                modalTitle.textContent = 'New Post';
+                form.reset();
+                tinymce.get('editor').setContent('');
+                form.action = '/admin/posts';
+            }
+
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('postModal').classList.remove('active');
+        }
+
+        // Fetch post data for editing
+        async function fetchPost(postId) {
+            try {
+                const response = await fetch(`/admin/posts/${postId}`);
+                const post = await response.json();
+                
+                document.getElementById('title').value = post.title;
+                document.getElementById('category').value = post.category;
+                document.getElementById('status').value = post.status;
+                tinymce.get('editor').setContent(post.body);
+            } catch (error) {
+                console.error('Error fetching post:', error);
+            }
+        }
+
+        // Delete confirmation
+        function confirmDelete(postId) {
+            if (confirm('Are you sure you want to delete this post?')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/admin/posts/${postId}?_method=DELETE`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Filter posts
+        function filterPosts() {
+            const status = document.getElementById('status-filter').value;
+            const search = document.getElementById('search-posts').value;
+            
+            window.location.href = `/admin/posts?status=${status}&search=${search}`;
+        }
+    </script>
+</body>
+</html>

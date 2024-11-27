@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('./partials/head') %>
+    <title><%= post.title %></title>
+</head>
+<body>
+    <%- include('./partials/header') %>
+
+    <main class="main">
+        <article class="single-post">
+            <div class="single-post-container">
+                <!-- Hero Section with Image and Overlay -->
+                <div class="single-post-hero">
+                    <!-- Background Image -->
+                    <% if (post.coverImageUrl) { %>
+                    <div class="single-post-cover">
+                        <img 
+                            src="<%= post.coverImageUrl %>" 
+                            alt="<%= post.title %>"
+                            onerror="this.src='/Images/Blog/default-cover.png';"
+                        >
+                    </div>
+                    <% } %>
+                    
+                    <!-- Title Overlay Content -->
+                    <div class="hero-content">
+                        <div class="hero-text">
+                            <h1 class="single-post-title"><%= post.title %></h1>
+                            <div class="single-post-meta">
+                                <div class="author-info">
+                                    By <%= post.author %>
+                                </div>
+                                <div class="post-date">
+                                    <%= new Date(post.createdAt).toLocaleDateString('en-US', {
+                                        year: 'numeric',
+                                        month: 'long',
+                                        day: 'numeric'
+                                    }) %>
+                                </div>
+                                <div class="read-time">
+                                    <%= post.readTime || '5 min' %> read
+                                </div>
+                                <div class="views">
+                                    <%= post.views %> views
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        
+                <!-- Post Content -->
+                <div class="single-post-content">
+                    <%- post.body %>
+                </div>
+        
+                <!-- Rest of your content... -->
+            </div>
+        </article>
+    </main>
+</body>
+</html>

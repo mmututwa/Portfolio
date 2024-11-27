@@ -4,49 +4,156 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BluPrintInc | Blog</title>
+    <title>BluPrintInc | Cyber Security Blog</title>
+    
+    <!-- Meta tags for SEO -->
+    <meta name="description" content="BluPrintInc - Your trusted source for cybersecurity insights and updates">
+    <meta name="keywords" content="cybersecurity, technology, security blog, BluPrintInc">
+    
+    <!-- Stylesheets -->
     <link rel="stylesheet" href="css/style_blog.css">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/Images/Cybersecurity/favicon.png">
 </head>
 <body>
+    <!-- Header -->
     <header class="header">
-        <div class="logo">
-            <img src="/Images/Cybersecurity/logo.png" alt="Logo" class="logo-img">
-            <span href="index.html">BluPrintInc</span>
-        </div>
+        <a href="/" class="logo" aria-label="BluPrintInc Homepage">
+            <img src="/Images/Cybersecurity/blue_purple_1.png" alt="BluPrintInc Logo" class="logo-img" width="40" height="40">
+            <span>BluPrintInc</span>
+        </a>
         
-        <div class="bx bx-menu" id="menu-icon"></div>
-        <nav class="navbar">
-            <a href="index.html" class="active">Home</a>
-            <a href="#contact" class="nav-btn">Newsletter</a>
+        <button class="menu-toggle" id="menu-icon" aria-label="Toggle navigation menu">
+            <i class='bx bx-menu'></i>
+        </button>
+
+        <nav class="navbar" aria-label="Main navigation">
+            <div class="nav-links">
+                <a href="/" class="active" aria-current="page">
+                    <i class='bx bx-home-alt'></i> Home
+                </a>
+                <a href="/blog">
+                    <i class='bx bx-book-content'></i> Blog
+                </a>
+                <button class="nav-btn" id="newsletter-btn">
+                    <i class='bx bx-envelope'></i> Newsletter
+                </button>
+            </div>
             <span class="active-nav"></span>
-            <span class="animate" style="--i:2;"></span>
         </nav>
     </header>
 
+    <!-- Main Content -->
     <main>
         <section class="blog-section">
-            <div id="blog-container"></div>
+            <!-- Newsletter Modal -->
+            <div class="newsletter-modal" id="newsletter-modal">
+                <div class="modal-content">
+                    <button class="close-modal" aria-label="Close newsletter popup">×</button>
+                    <h2>Subscribe to Our Newsletter</h2>
+                    <p>Stay updated with our latest cybersecurity insights!</p>
+                    <form id="newsletter-form" class="newsletter-form">
+                        <input type="email" placeholder="Enter your email" required>
+                        <button type="submit" class="nav-btn">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Blog Posts Container -->
+            <div id="blog-container">
+                <!-- Loading State -->
+                <div class="loading-spinner">
+                    <i class='bx bx-loader-alt bx-spin'></i>
+                    <span>Loading posts...</span>
+                </div>
+            </div>
         </section>
     </main>
-    <script src="js/blogManager.js"></script>
-    <script>
-        const blogManager = new BlogManager();
-        document.addEventListener('DOMContentLoaded', async () => {
-            await blogManager.loadPosts();
-            blogManager.renderPosts(document.getElementById('blog-container'));
-        });
-    </script>
 
+    <!-- Footer -->
     <footer class="footer">
-        <div class="footer-text">
-            <p>Copyright &copy; 2024 BluPrintInc | All Rights Reserved.</p>
-        </div>
-        <div class="footer-iconTop">
-            <a href="#"><i class="bx bx-up-arrow-alt"></i></a>
+        <div class="footer-content">
+            <div class="footer-text">
+                <p>Copyright &copy; <span id="current-year">2024</span> BluPrintInc | All Rights Reserved.</p>
+            </div>
+            
+            <div class="footer-social">
+                <a href="https://github.com/BluPrintInc" target="_blank" rel="noopener" aria-label="Visit our GitHub">
+                    <i class='bx bxl-github'></i>
+                </a>
+                <a href="https://twitter.com/BluPrintInc" target="_blank" rel="noopener" aria-label="Follow us on Twitter">
+                    <i class='bx bxl-twitter'></i>
+                </a>
+                <a href="https://linkedin.com/company/BluPrintInc" target="_blank" rel="noopener" aria-label="Connect on LinkedIn">
+                    <i class='bx bxl-linkedin'></i>
+                </a>
+            </div>
+
+            <div class="footer-iconTop">
+                <a href="#" aria-label="Back to top">
+                    <i class="bx bx-up-arrow-alt"></i>
+                </a>
+            </div>
         </div>
     </footer>
 
-    <script src="js/script.js" type="module"></script>    
+    <!-- Scripts -->
+    <script type="module">
+        // Blog Manager Import
+        import { BlogManager } from './js/blogManager.js';
+        
+        // Initialize Blog Manager
+        const blogManager = new BlogManager();
+
+        // Load and render posts
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                await blogManager.loadPosts();
+                blogManager.renderPosts(document.getElementById('blog-container'));
+            } catch (error) {
+                console.error('Error loading posts:', error);
+                document.getElementById('blog-container').innerHTML = `
+                    <div class="error-message">
+                        <i class='bx bx-error-circle'></i>
+                        <p>Failed to load posts. Please try again later.</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Newsletter Modal
+        const newsletterBtn = document.getElementById('newsletter-btn');
+        const newsletterModal = document.getElementById('newsletter-modal');
+        const closeModal = document.querySelector('.close-modal');
+
+        newsletterBtn.addEventListener('click', () => {
+            newsletterModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            newsletterModal.classList.remove('active');
+        });
+
+        // Close modal on outside click
+        window.addEventListener('click', (e) => {
+            if (e.target === newsletterModal) {
+                newsletterModal.classList.remove('active');
+            }
+        });
+
+        // Mobile Menu
+        const menuIcon = document.getElementById('menu-icon');
+        const navbar = document.querySelector('.navbar');
+
+        menuIcon.addEventListener('click', () => {
+            navbar.classList.toggle('active');
+            menuIcon.classList.toggle('bx-x');
+        });
+
+        // Update copyright year
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+    </script>
 </body>
 </html>

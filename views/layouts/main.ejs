@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="<%= locals.title %> | BluPrintInc Blog">
+    <meta name="description" content="<%= locals.description || 'Cybersecurity insights and updates from BluPrintInc' %>">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="<%= locals.currentUrl %>">
+    <meta property="og:title" content="<%= locals.title %> | BluPrintInc Blog">
+    <meta property="og:description" content="<%= locals.description || 'Cybersecurity insights and updates from BluPrintInc' %>">
+    <meta property="og:image" content="/Images/Cybersecurity/og-image.png">
+    
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="<%= locals.currentUrl %>">
+    <meta property="twitter:title" content="<%= locals.title %> | BluPrintInc Blog">
+    <meta property="twitter:description" content="<%= locals.description || 'Cybersecurity insights and updates from BluPrintInc' %>">
+    <meta property="twitter:image" content="/Images/Cybersecurity/twitter-image.png">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/Images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/Images/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/Images/apple-touch-icon.png">
+    <link rel="manifest" href="/site.webmanifest">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="/css/style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    
+    <!-- Preload Critical Resources -->
+    <link rel="preload" href="/Images/Cybersecurity/logo.png" as="image">
+    <link rel="preload" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" as="style">
+    
+    <!-- Dark Mode Script -->
+    <script>
+        if (localStorage.getItem('darkMode') === 'enabled' || 
+            (window.matchMedia('(prefers-color-scheme: dark)').matches && 
+             !localStorage.getItem('darkMode'))) {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+    <%- include('../partials/search.ejs')  %>
+    <div class="page-wrapper">
+        <!-- Skip to main content link for accessibility -->
+        <a href="#main-content" class="skip-link">Skip to main content</a>
+        
+        <div class="container">
+            <%- include('../partials/header.ejs') %>
+        </div>
+
+        <main id="main-content" class="main">
+            <!-- Main Content -->
+            <%- body %>
+        </main>
+
+        <div class="container">
+            <%- include('../partials/footer.ejs') %>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/js/script.js" type="module"></script>
+    
+    <!-- Dark Mode Toggle Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const darkModeToggle = document.getElementById('dark-mode-toggle');
+            if (darkModeToggle) {
+                darkModeToggle.addEventListener('click', () => {
+                    document.documentElement.classList.toggle('dark-mode');
+                    const isDarkMode = document.documentElement.classList.contains('dark-mode');
+                    localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+                });
+            }
+        });
+    </script>
+    
+    <!-- Progress Bar Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const progressBar = document.querySelector('.progress-bar');
+            if (progressBar) {
+                window.addEventListener('scroll', () => {
+                    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                    const scrolled = (winScroll / height) * 100;
+                    progressBar.style.width = scrolled + '%';
+                });
+            }
+        });
+    </script>
+
+    <!-- Image Loading Debug Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const images = document.querySelectorAll('.slide img');
+            images.forEach(img => {
+                img.addEventListener('error', function() {
+                    console.error('Image failed to load:', this.src);
+                    this.style.backgroundColor = '#112e42';
+                    this.style.padding = '20px';
+                    this.style.display = 'flex';
+                    this.style.alignItems = 'center';
+                    this.style.justifyContent = 'center';
+                    this.style.minHeight = '300px';
+                    this.insertAdjacentHTML('afterend', 
+                        `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:red;">
+                            Image not found: ${this.src}
+                        </div>`
+                    );
+                });
+            });
+        });
+    </script>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').then(registration => {
+                    console.log('ServiceWorker registration successful');
+                }).catch(err => {
+                    console.log('ServiceWorker registration failed:', err);
+                });
+            });
+        }
+    </script>
+    <!-- Scripts -->
+<script src="/js/script.js" type="module"></script>
+<script src="/js/slider.js"></script>
+</body>
+</html>

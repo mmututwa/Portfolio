@@ -1,0 +1,95 @@
+<!-- views/partials/admin-nav.ejs -->
+<nav class="navbar navbar-dark fixed-top">
+    <div class="container-fluid">
+      <div class="d-flex justify-content-between w-100">
+        <div class="d-flex align-items-center">
+          <button class="navbar-toggler d-md-none me-2" type="button" data-bs-toggle="collapse" 
+                  data-bs-target="#sidebarMenu" aria-controls="sidebarMenu" aria-expanded="false" 
+                  aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <a class="navbar-brand" href="/admin">Admin Dashboard</a>
+        </div>
+        
+        <div class="d-flex align-items-center">
+          <% if (locals.user) { %>
+            <div class="dropdown">
+              <button class="btn btn-link nav-link dropdown-toggle d-flex align-items-center" type="button" id="userMenu" 
+                      data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle me-2"></i>
+                <%= user.username %>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userMenu">
+                <li><a class="dropdown-item" href="/admin/profile"><i class="bi bi-person me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item" href="/admin/settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="/auth/logout"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+              </ul>
+            </div>
+          <% } else { %>
+            <a href="/auth/login" class="btn btn-outline-light btn-sm">Login</a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </nav>
+  
+  <style>
+  .navbar {
+      background-color: var(--second-bg-color);
+      border-bottom: 1px solid var(--main-color);
+      padding: 0.5rem 1rem;
+  }
+  
+  .navbar-brand {
+      color: var(--main-color) !important;
+      font-size: 1.4rem;
+      font-weight: 500;
+  }
+  
+  .navbar-toggler {
+      border-color: var(--main-color);
+  }
+  
+  .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.25rem rgba(0, 171, 240, 0.25);
+  }
+  
+  .nav-link {
+      color: var(--text-color) !important;
+  }
+  
+  .dropdown-menu {
+      background-color: var(--second-bg-color);
+      border: 1px solid var(--main-color);
+  }
+  
+  .dropdown-item {
+      color: var(--text-color);
+  }
+  
+  .dropdown-item:hover {
+      background-color: rgba(0, 171, 240, 0.1);
+      color: var(--main-color);
+  }
+  
+  .dropdown-divider {
+      border-top: 1px solid var(--main-color);
+  }
+  
+  .btn-outline-light {
+      border-color: var(--main-color);
+      color: var(--main-color);
+  }
+  
+  .btn-outline-light:hover {
+      background-color: var(--main-color);
+      color: var(--bg-color);
+  }
+  
+  @media (max-width: 768px) {
+      .navbar-brand {
+          font-size: 1.2rem;
+      }
+  }
+  </style>

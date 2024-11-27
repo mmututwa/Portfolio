@@ -1,0 +1,147 @@
+:root {
+    --bg-color: #081b29;
+    --secondary-color: #112e42;
+    --text-color: #20c20e;
+    --primary-color: #00abf0;
+    --sidebar-width: 250px;
+    --navbar-height: 60px;
+}
+
+/* Base Styles */
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+/* Form Elements */
+.form-control, 
+.form-select {
+    background: var(--secondary-color);
+    border: 1px solid var(--primary-color);
+    color: var(--text-color);
+    padding: 1rem;
+    border-radius: 8px;
+}
+
+.form-control:focus, 
+.form-select:focus {
+    background: var(--secondary-color);
+    border-color: var(--primary-color);
+    color: var(--text-color);
+    box-shadow: 0 0 0 0.25rem rgba(0, 171, 240, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--text-color);
+    opacity: 0.7;
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--bg-color);
+    padding: 1rem 2rem;
+    font-size: 1.4rem;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+    transform: translateY(-2px);
+}
+
+.btn-outline-secondary {
+    color: var(--text-color);
+    border-color: var(--text-color);
+    background: transparent !important;
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--text-color) !important;
+    color: var(--bg-color);
+}
+
+/* Page Header */
+.page-header {
+    background: var(--bg-color) !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 1rem 0 !important;
+}
+
+.page-title {
+    color: var(--text-color);
+    font-size: 2rem;
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Editor Styling */
+.ql-editor {
+    min-height: 400px;
+    background: var(--secondary-color);
+    color: var(--text-color);
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.ql-toolbar {
+    background: var(--bg-color);
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+}
+
+.ql-container {
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-top: none !important;
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+/* Editor Toolbar Elements */
+.ql-toolbar button,
+.ql-toolbar .ql-picker {
+    color: var(--text-color) !important;
+}
+
+.ql-toolbar button:hover,
+.ql-toolbar .ql-picker-item:hover {
+    color: var(--primary-color) !important;
+}
+
+.ql-toolbar .ql-stroke {
+    stroke: var(--text-color) !important;
+}
+
+.ql-toolbar .ql-fill {
+    fill: var(--text-color) !important;
+}
+
+.ql-toolbar button:hover .ql-stroke,
+.ql-toolbar button.ql-active .ql-stroke {
+    stroke: var(--primary-color) !important;
+}
+
+.ql-toolbar button:hover .ql-fill,
+.ql-toolbar button.ql-active .ql-fill {
+    fill: var(--primary-color) !important;
+}
+
+/* Editor Dropdowns */
+.ql-toolbar .ql-picker-options {
+    background-color: var(--secondary-color) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .btn-primary,
+    .btn-outline-secondary {
+        padding: 0.75rem 1.5rem;
+        font-size: 1.2rem;
+    }
+}

@@ -1,0 +1,262 @@
+<!-- views/admin/dashboard.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('../partials/head') %>
+    <style>
+        .admin-dashboard {
+            padding: 2rem;
+            color: var(--text-color);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .stat-card {
+            background: var(--second-bg-color);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--main-color);
+            margin: 1rem 0;
+        }
+        
+        .stat-label {
+            font-size: 1.4rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+        
+        .recent-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--main-color);
+        }
+        
+        .recent-posts, .quick-actions {
+            background: var(--second-bg-color);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+        
+        .post-item {
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .post-item:last-child {
+            border-bottom: none;
+        }
+        
+        .post-title {
+            font-size: 1.6rem;
+            color: var(--text-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .post-meta {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+        
+        .action-btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: var(--main-color);
+            color: var(--bg-color);
+            border-radius: 4px;
+            font-size: 1.4rem;
+            margin: 0.5rem;
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            background: var(--text-color);
+            transform: translateY(-2px);
+        }
+        
+        .chart-container {
+            background: var(--second-bg-color);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .recent-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+    
+    <main class="admin-dashboard">
+        <div class="container">
+            <h1 class="section-title">Admin Dashboard</h1>
+            
+            <!-- Flash Messages -->
+            <% if(messages.success) { %>
+                <div class="alert alert-success">
+                    <%= messages.success %>
+                </div>
+            <% } %>
+            
+            <% if(messages.error) { %>
+                <div class="alert alert-danger">
+                    <%= messages.error %>
+                </div>
+            <% } %>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.totalPosts %></div>
+                    <div class="stat-label">Total Posts</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.publishedPosts %></div>
+                    <div class="stat-label">Published Posts</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.draftPosts %></div>
+                    <div class="stat-label">Draft Posts</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-number"><%= stats.categoriesCount %></div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+            
+            <div class="recent-grid">
+                <!-- Recent Posts -->
+                <div class="recent-posts">
+                    <h2 class="section-title">Recent Posts</h2>
+                    <% if(stats.recentPosts && stats.recentPosts.length > 0) { %>
+                        <% stats.recentPosts.forEach(post => { %>
+                            <div class="post-item">
+                                <h3 class="post-title">
+                                    <a href="/admin/posts/<%= post._id %>"><%= post.title %></a>
+                                </h3>
+                                <div class="post-meta">
+                                    <span>Status: <%= post.status %></span> | 
+                                    <span>Created: <%= new Date(post.createdAt).toLocaleDateString() %></span>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <p>No posts found</p>
+                    <% } %>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h2 class="section-title">Quick Actions</h2>
+                    <div class="action-buttons">
+                        <a href="/admin/posts/new" class="action-btn">
+                            <i class="bx bx-plus"></i> New Post
+                        </a>
+                        <a href="/admin/categories/new" class="action-btn">
+                            <i class="bx bx-folder-plus"></i> New Category
+                        </a>
+                        <a href="/admin/users" class="action-btn">
+                            <i class="bx bx-user"></i> Manage Users
+                        </a>
+                        <a href="/admin/settings" class="action-btn">
+                            <i class="bx bx-cog"></i> Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chart Container -->
+            <div class="chart-container">
+                <h2 class="section-title">Post Analytics</h2>
+                <div id="postsChart"></div>
+            </div>
+        </div>
+    </main>
+    
+    <%- include('../partials/footer') %>
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    
+    <script>
+        // Post Analytics Chart
+        const ctx = document.getElementById('postsChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Posts Published',
+                    data: [12, 19, 3, 5, 2, 3],
+                    borderColor: '#00abf0',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#20c20e'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#20c20e'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#20c20e'
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

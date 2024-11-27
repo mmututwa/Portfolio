@@ -1,0 +1,475 @@
+<!-- views/admin/users.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('../partials/head') %>
+    <style>
+        .admin-users {
+            padding: 2rem;
+            color: var(--text-color);
+        }
+
+        .users-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .new-user-btn {
+            padding: 0.8rem 1.5rem;
+            background: var(--main-color);
+            color: var(--bg-color);
+            border-radius: 0.6rem;
+            font-size: 1.6rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .new-user-btn:hover {
+            background: var(--text-color);
+            transform: translateY(-2px);
+        }
+
+        .users-filters {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: var(--second-bg-color);
+            border-radius: 0.6rem;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 0.5rem 1rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--main-color);
+            border-radius: 0.4rem;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .user-card {
+            background: var(--second-bg-color);
+            border-radius: 0.8rem;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .user-header {
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+            object-fit: cover;
+        }
+
+        .user-name {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-role {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-size: 1.2rem;
+            background: rgba(0, 171, 240, 0.1);
+            color: var(--main-color);
+        }
+
+        .user-details {
+            padding: 2rem;
+        }
+
+        .user-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .info-label {
+            font-size: 1.2rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-value {
+            font-size: 1.4rem;
+        }
+
+        .user-actions {
+            padding: 1.5rem 2rem;
+            background: rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 0.4rem;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-edit {
+            background: var(--main-color);
+            color: var(--bg-color);
+        }
+
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 2rem;
+            font-size: 1.2rem;
+        }
+
+        .status-active {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .status-inactive {
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--second-bg-color);
+            padding: 2rem;
+            border-radius: 0.8rem;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .close-modal {
+            font-size: 2.4rem;
+            cursor: pointer;
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 1rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--main-color);
+            border-radius: 0.4rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .users-filters {
+                flex-direction: column;
+            }
+
+            .users-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <%- include('../partials/header') %>
+
+    <main class="admin-users">
+        <div class="container">
+            <!-- Header -->
+            <div class="users-header">
+                <h1 class="section-title">Manage Users</h1>
+                <button class="new-user-btn" onclick="openModal('new')">
+                    <i class="bx bx-user-plus"></i> New User
+                </button>
+            </div>
+
+            <!-- Flash Messages -->
+            <% if (messages.success) { %>
+                <div class="alert alert-success">
+                    <%= messages.success %>
+                </div>
+            <% } %>
+
+            <% if (messages.error) { %>
+                <div class="alert alert-error">
+                    <%= messages.error %>
+                </div>
+            <% } %>
+
+            <!-- Filters -->
+            <div class="users-filters">
+                <div class="filter-group">
+                    <label for="role-filter">Role:</label>
+                    <select id="role-filter" onchange="filterUsers()">
+                        <option value="all">All Roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="editor">Editor</option>
+                        <option value="author">Author</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="status-filter">Status:</label>
+                    <select id="status-filter" onchange="filterUsers()">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label for="search-users">Search:</label>
+                    <input type="text" id="search-users" placeholder="Search users..." onkeyup="filterUsers()">
+                </div>
+            </div>
+
+            <!-- Users Grid -->
+            <div class="users-grid">
+                <% if (users && users.length > 0) { %>
+                    <% users.forEach(user => { %>
+                        <div class="user-card">
+                            <div class="user-header">
+                                <img src="<%= user.avatar %>" alt="<%= user.username %>" class="user-avatar">
+                                <h3 class="user-name"><%= user.firstName %> <%= user.lastName %></h3>
+                                <span class="user-role"><%= user.role %></span>
+                            </div>
+
+                            <div class="user-details">
+                                <div class="user-info">
+                                    <div class="info-label">Username</div>
+                                    <div class="info-value"><%= user.username %></div>
+                                </div>
+
+                                <div class="user-info">
+                                    <div class="info-label">Email</div>
+                                    <div class="info-value"><%= user.email %></div>
+                                </div>
+
+                                <div class="user-info">
+                                    <div class="info-label">Status</div>
+                                    <span class="status-badge status-<%= user.isActive ? 'active' : 'inactive' %>">
+                                        <%= user.isActive ? 'Active' : 'Inactive' %>
+                                    </span>
+                                </div>
+
+                                <div class="user-info">
+                                    <div class="info-label">Last Login</div>
+                                    <div class="info-value">
+                                        <%= user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never' %>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="user-actions">
+                                <button class="btn btn-edit" onclick="openModal('edit', '<%= user._id %>')">
+                                    <i class="bx bx-edit"></i> Edit
+                                </button>
+                                <% if (user._id !== currentUser._id) { %>
+                                    <button class="btn btn-delete" onclick="confirmDelete('<%= user._id %>')">
+                                        <i class="bx bx-trash"></i> Delete
+                                    </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <p>No users found</p>
+                <% } %>
+            </div>
+        </div>
+    </main>
+
+    <!-- User Form Modal -->
+    <div id="userModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">New User</h2>
+                <span class="close-modal" onclick="closeModal()">&times;</span>
+            </div>
+
+            <form id="userForm" method="POST">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" name="firstName" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" name="lastName" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Role</label>
+                    <select id="role" name="role" class="form-control" required>
+                        <option value="author">Author</option>
+                        <option value="editor">Editor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" 
+                           minlength="8" autocomplete="new-password">
+                    <small>Leave blank to keep current password when editing</small>
+                </div>
+
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" name="isActive" id="isActive" checked>
+                        Active Account
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-edit">Save User</button>
+            </form>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>
+
+    <script>
+        // Open modal for new user or editing
+        function openModal(type, userId = null) {
+            const modal = document.getElementById('userModal');
+            const form = document.getElementById('userForm');
+            const modalTitle = document.getElementById('modalTitle');
+
+            if (type === 'edit' && userId) {
+                modalTitle.textContent = 'Edit User';
+                fetchUser(userId);
+                form.action = `/admin/users/${userId}?_method=PUT`;
+            } else {
+                modalTitle.textContent = 'New User';
+                form.reset();
+                form.action = '/admin/users';
+            }
+
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('userModal').classList.remove('active');
+        }
+
+        // Fetch user data for editing
+        async function fetchUser(userId) {
+            try {
+                const response = await fetch(`/admin/users/${userId}`);
+                const user = await response.json();
+                
+                document.getElementById('username').value = user.username;
+                document.getElementById('email').value = user.email;
+                document.getElementById('firstName').value = user.firstName;
+                document.getElementById('lastName').value = user.lastName;
+                document.getElementById('role').value = user.role;
+                document.getElementById('isActive').checked = user.isActive;
+                
+                // Clear password field for editing
+                document.getElementById('password').value = '';
+            } catch (error) {
+                console.error('Error fetching user:', error);
+            }
+        }
+
+        // Delete confirmation
+        function confirmDelete(userId) {
+            if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/admin/users/${userId}?_method=DELETE`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        // Filter users
+        function filterUsers() {
+            const role = document.getElementById('role-filter').value;
+            const status = document.getElementById('status-filter').value;
+            const search = document.getElementById('search-users').value;
+            
+            window.location.href = `/admin/users?role=${role}&status=${status}&search=${search}`;
+        }
+    </script>
+</body>
+</html>
